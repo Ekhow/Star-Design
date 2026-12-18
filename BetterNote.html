@@ -7,8 +7,9 @@
   <!-- Favicon Better Note -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z'/%3E%3C/svg%3E">
 
-  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-  <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+  <!-- Quill 2 : la v1.3.6 ne gère pas les tableaux (le bouton « Insérer un tableau » les aplatissait en texte) -->
+  <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -336,16 +337,15 @@
     .theme-svg-thumb { width: 36px; height: 26px; border-radius: 4px; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1); }
     .theme-info-label { font-size: 12px; font-weight: 600; line-height: 1.2; }
 
-    .ql-editor table.better-table {
+    .ql-editor table {
       width: 100%; border-collapse: collapse; margin: 16px 0; background: var(--bg-surface);
       border: 1px solid var(--table-border); border-radius: 6px; table-layout: fixed;
     }
-    .ql-editor table.better-table th, 
-    .ql-editor table.better-table td {
+    .ql-editor table td {
       border: 1px solid var(--table-border); padding: 10px 12px; font-size: 13px; min-width: 80px; color: var(--text-main);
       word-break: break-word; vertical-align: top;
     }
-    .ql-editor table.better-table th { background: var(--table-th-bg); font-weight: 700; color: var(--accent); text-align: left; }
+    .ql-editor table tr:first-child td strong { color: var(--accent); }
 
     /* Mascotte "Plumy" */
     #mascot-widget {
@@ -598,7 +598,7 @@
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
-        <button class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar(false)" style="padding: 6px;">
+        <button class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar(false)" style="padding: 6px;" aria-label="Fermer le menu">
           <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
@@ -608,7 +608,7 @@
 
     <button class="btn-primary" onclick="openCreateModal(); toggleMobileSidebar(false);">
       <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-      <span>Nouvelle note</span> <span style="font-size: 11px; opacity: 0.7;">(Ctrl+N)</span>
+      <span>Nouvelle note</span> <span style="font-size: 11px; opacity: 0.7;">(Alt+N)</span>
     </button>
 
     <div style="display: flex; gap: 8px;">
@@ -616,14 +616,14 @@
         <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
         <span>E-mail d'absence</span>
       </button>
-      <button class="btn-secondary" onclick="openTrashModal(); toggleMobileSidebar(false);" title="Corbeille">
+      <button class="btn-secondary" onclick="openTrashModal(); toggleMobileSidebar(false);" title="Corbeille" aria-label="Ouvrir la corbeille">
         <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
         <span id="trash-count-badge">0</span>
       </button>
     </div>
 
     <div class="search-group">
-      <input type="text" id="search" placeholder="Rechercher titre, ticket, orga, trigramme [Ctrl+K]..." oninput="filterNotes()">
+      <input type="search" id="search" aria-label="Rechercher une note" placeholder="Rechercher titre, ticket, orga, trigramme [Ctrl+K]..." oninput="filterNotes()">
       <div id="trinome-cloud"></div>
     </div>
 
@@ -639,10 +639,10 @@
     <div id="active-editor-view" style="display: none; flex-direction: column; flex: 1 1 0%; overflow: hidden;">
       <div class="editor-header">
         <div class="top-controls">
-          <button class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar(true)">
+          <button class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="Afficher la liste des notes">
             <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
           </button>
-          <input type="text" id="title" class="title-input" placeholder="Titre (obligatoire)" oninput="scheduleAutoSave()">
+          <input type="text" id="title" class="title-input" aria-label="Titre de la note" placeholder="Titre (obligatoire)" oninput="scheduleAutoSave()">
           <input type="text" id="trinome" class="trinome-input" placeholder="#ABC#" maxlength="5" onkeydown="handleTrigramKeyDown(event, this)" oninput="handleTrigramInput(this); scheduleAutoSave();" title="Trigramme client">
 
           <div class="ticket-wrapper">
@@ -673,16 +673,18 @@
             <option value="ferme">⚫ Fermé</option>
           </select>
 
-          <button class="btn-close-note" onclick="closeActiveNote()" title="Fermer la note">
+          <button class="icon-btn" onclick="openActiveNoteMenu(event)" title="Actions : épingler, verrouiller, exporter, supprimer" aria-label="Actions sur la note" style="padding: 7px 9px;">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+          </button>
+          <button class="btn-close-note" onclick="closeActiveNote()" title="Fermer la note" aria-label="Fermer la note">
             <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
-        <input type="text" id="description" class="desc-input" placeholder="Description de la note..." oninput="scheduleAutoSave()">
+        <input type="text" id="description" class="desc-input" aria-label="Description de la note" placeholder="Description de la note..." oninput="scheduleAutoSave()">
       </div>
 
       <div id="editor-wrapper">
-        <div class="ql-toolbar ql-snow"></div>
-        <div id="editor" class="ql-container ql-snow"><div class="ql-editor ql-blank" data-gramm="false" contenteditable="true" data-placeholder="Contenu de la note..."></div><div class="ql-clipboard" contenteditable="true" tabindex="-1"></div><div class="ql-tooltip ql-hidden"><a class="ql-preview" target="_blank" href="about:blank"></a><input type="text" data-formula="e=mc^2" data-link="https://quilljs.com" data-video="Embed URL"><a class="ql-action"></a><a class="ql-remove"></a></div></div>
+        <div id="editor"></div>
       </div>
     </div>
 
@@ -693,9 +695,9 @@
         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
       </svg>
       <h3 id="locked-note-title">Note confidentielle</h3>
-      <p style="font-size: 13px; color: var(--text-muted);">Verrouillage automatique actif après inactivité.</p>
+      <p style="font-size: 13px; color: var(--text-muted);">Saisissez le code pour déchiffrer la note. Verrouillage automatique après 5 minutes d'inactivité.</p>
       <div style="width: 240px; display: flex; flex-direction: column; align-items: center;">
-        <input type="password" id="unlock-password-input" placeholder="Code secret" style="text-align: center;" oninput="clearInputError(this, 'unlock-err')" onkeydown="if(event.key==='Enter') unlockNote()">
+        <input type="password" id="unlock-password-input" aria-label="Code secret" autocomplete="off" placeholder="Code secret" style="text-align: center;" oninput="clearInputError(this, 'unlock-err')" onkeydown="if(event.key==='Enter') unlockNote()">
         <span id="unlock-err" class="error-msg">Code incorrect</span>
       </div>
       <div style="display: flex; gap: 8px; margin-top: 6px;">
@@ -916,7 +918,7 @@
         <div id="mail-date-text-row" style="display: none; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div>
             <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 3px;">Absent à partir de :</label>
-            <input type="text" id="mail-date-start-text" value="la semaine prochaine" oninput="generateAbsenceMailPreview()">
+            <input type="text" id="mail-date-start-text" value="de la semaine prochaine" oninput="generateAbsenceMailPreview()">
           </div>
           <div>
             <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 3px;">Date de retour :</label>
@@ -967,7 +969,7 @@
       </h3>
       <p id="pwd-modal-desc" style="font-size: 13px; color: var(--text-muted);"></p>
       <div>
-        <input type="password" id="setup-password-input" placeholder="Code secret" style="text-align: center;" oninput="clearInputError(this, 'pwd-setup-err')" onkeydown="if(event.key==='Enter') confirmPasswordSetup()">
+        <input type="password" id="setup-password-input" aria-label="Code secret" autocomplete="new-password" placeholder="Code secret" style="text-align: center;" oninput="clearInputError(this, 'pwd-setup-err')" onkeydown="if(event.key==='Enter') confirmPasswordSetup()">
         <span id="pwd-setup-err" class="error-msg">Veuillez renseigner un code secret.</span>
       </div>
       <div class="modal-actions">
@@ -1028,7 +1030,7 @@
       </div>
 
       <div id="modal-secret-code-wrapper" style="display: none;">
-        <input type="password" id="modal-secret-code" placeholder="Définir le code secret" style="text-align: center;" oninput="clearInputError(this, 'code-err')">
+        <input type="password" id="modal-secret-code" aria-label="Code secret" autocomplete="new-password" placeholder="Définir le code secret" style="text-align: center;" oninput="clearInputError(this, 'code-err')">
         <span id="code-err" class="error-msg">Le code secret est requis pour verrouiller.</span>
       </div>
 
@@ -1115,7 +1117,7 @@
         pinned: false,
         deleted_at: null,
         description: "Test de tableau éditable et de mise en forme",
-        content: '<table class="better-table"><thead><tr><th>Élément</th><th>Statut</th><th>Détail</th></tr></thead><tbody><tr><td>Tableau HTML</td><td>Actif</td><td>Modifiable directement</td></tr><tr><td>Mise en page</td><td>OK</td><td>Fluide et réactif</td></tr></tbody></table>',
+        content: '<table><tbody><tr><td><strong>Élément</strong></td><td><strong>Statut</strong></td><td><strong>Détail</strong></td></tr><tr><td>Tableau HTML</td><td>Actif</td><td>Modifiable directement</td></tr><tr><td>Mise en page</td><td>OK</td><td>Fluide et réactif</td></tr></tbody></table>',
         isConfidential: false,
         created_at: "2026-06-06 11:15"
       },
@@ -1142,6 +1144,8 @@
     let activeTrinomeFilter = '';
     let autoSaveTimer = null;
     let sessionPassword = null;
+    let unlockedCache = {};
+    let autoLockTimer = null;
     let pwdSetupMode = 'lock';
 
     const TRASH_RETENTION_MS = 24 * 60 * 60 * 1000;
@@ -1355,17 +1359,18 @@
       const cols = parseInt(document.getElementById('tbl-cols').value, 10) || 3;
       const hasHeader = document.getElementById('tbl-has-header').checked;
 
-      let html = '<br><table class="better-table">';
+      const safeRows = Math.min(30, Math.max(1, rows));
+      const safeCols = Math.min(10, Math.max(1, cols));
+      let html = '<table><tbody>';
       if (hasHeader) {
-        html += '<thead><tr>';
-        for (let j = 0; j < cols; j++) html += `<th>Colonne ${j + 1}</th>`;
-        html += '</tr></thead>';
+        html += '<tr>';
+        for (let j = 0; j < safeCols; j++) html += `<td><strong>Colonne ${j + 1}</strong></td>`;
+        html += '</tr>';
       }
-      html += '<tbody>';
-      const rowCount = hasHeader ? Math.max(1, rows - 1) : rows;
+      const rowCount = hasHeader ? Math.max(1, safeRows - 1) : safeRows;
       for (let i = 0; i < rowCount; i++) {
         html += '<tr>';
-        for (let j = 0; j < cols; j++) html += '<td>&nbsp;</td>';
+        for (let j = 0; j < safeCols; j++) html += '<td><br></td>';
         html += '</tr>';
       }
       html += '</tbody></table><p><br></p>';
@@ -1377,8 +1382,12 @@
 
     function insertHtmlIntoQuill(html) {
       const range = quill.getSelection(true);
-      const index = range ? range.index : quill.getLength();
-      quill.clipboard.dangerouslyPasteHTML(index, html);
+      let index = range ? range.index : quill.getLength() - 1;
+      // Si le curseur est dans un tableau, on insère après celui-ci (sinon Quill fusionne les deux tableaux)
+      const [table] = range ? quill.getModule('table').getTable(range) : [null];
+      if (table) index = table.offset(quill.scroll) + table.length();
+      quill.insertText(index, '\n', 'user');
+      quill.clipboard.dangerouslyPasteHTML(index + 1, html, 'user');
     }
 
     const mascotTips = [
@@ -1515,8 +1524,10 @@
 
     const quill = new Quill('#editor', {
       theme: 'snow',
+      bounds: '#editor-wrapper',
       placeholder: 'Contenu de la note...',
       modules: {
+        table: true,
         toolbar: {
           container: [
             [{ 'header': [1, 2, 3, false] }],
@@ -1539,7 +1550,8 @@
     tableBtn.onclick = openTableModal;
     toolbar.container.appendChild(tableBtn);
 
-    quill.on('text-change', () => { updateStats(); scheduleAutoSave(); });
+    let isLoadingNote = false;
+    quill.on('text-change', () => { updateStats(); if (!isLoadingNote) scheduleAutoSave(); });
 
     function initApp() {
       document.documentElement.dataset.theme = 'galaxy-deep';
@@ -1556,8 +1568,9 @@
       const container = document.getElementById('trinome-cloud');
       const tags = [...new Set(activeNotes.map(n => n.trinome).filter(Boolean))];
       container.innerHTML = tags.map(tag => `
-        <span class="trinome-filter-badge ${activeTrinomeFilter === tag ? 'active' : ''}" 
-              onclick="toggleTrinomeFilter('${tag}')">${tag}</span>
+        <span class="trinome-filter-badge ${activeTrinomeFilter === tag ? 'active' : ''}" role="button" tabindex="0"
+              data-tag="${escapeHtml(tag)}" onclick="toggleTrinomeFilter(this.dataset.tag)"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTrinomeFilter(this.dataset.tag);}">${escapeHtml(tag)}</span>
       `).join('');
     }
 
@@ -1600,35 +1613,61 @@
         return matchText && (!activeTrinomeFilter || n.trinome === activeTrinomeFilter);
       });
 
+      updateTrashBadge();
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:16px;">${q || activeTrinomeFilter ? 'Aucune note ne correspond à la recherche.' : 'Aucune note. Créez-en une avec « Nouvelle note ».'}</div>`;
+        return;
+      }
       list.innerHTML = filtered.map(n => `
         <div class="note-card ${n.id === activeId ? 'active' : ''} ${n.pinned ? 'pinned' : ''}" 
-             id="card-note-${n.id}"
-             onclick="openNote(${n.id}); toggleMobileSidebar(false);" 
+             id="card-note-${n.id}" role="button" tabindex="0"
+             onclick="openNote(${n.id}); toggleMobileSidebar(false);"
+             onkeydown="if(event.key==='Enter'){openNote(${n.id}); toggleMobileSidebar(false);}" 
              oncontextmenu="handleContextMenu(event, ${n.id})">
           <div class="card-title-row">
             <span class="card-title">
               ${getStatusDotHtml(n.status)}
               ${getPriorityBadgeHtml(n.priority)}
+              ${n.isConfidential ? '<span title="Note confidentielle (chiffrée)" aria-label="Confidentielle">🔒</span>' : ''}
               ${escapeHtml(n.title || 'Sans titre')}
             </span>
             <div class="card-badges">
               ${n.trinome ? `<span class="card-trinome">${escapeHtml(n.trinome)}</span>` : ''}
-              ${n.ticket ? `<span class="card-ticket" onclick="copyTicketToClipboard('${escapeHtml(n.ticket)}', event)">#${escapeHtml(n.ticket)}</span>` : ''}
+              ${n.ticket ? `<span class="card-ticket" data-ticket="${escapeHtml(n.ticket)}" onclick="copyTicketToClipboard(this.dataset.ticket, event)" title="Copier le ticket">#${escapeHtml(n.ticket)}</span>` : ''}
             </div>
           </div>
-          ${n.description ? `<div class="card-desc">${escapeHtml(n.description)}</div>` : ''}
+          ${n.description && !n.isConfidential ? `<div class="card-desc">${escapeHtml(n.description)}</div>` : ''}
           <div class="card-date">${n.created_at || ''} ${n.orga ? `<span class="card-orga">${escapeHtml(n.orga)}</span>` : ''}</div>
         </div>
       `).join('');
     }
 
     async function openNote(id) {
-      if (activeId !== id) sessionPassword = null;
+      if (activeId && activeId !== id) {
+        // Enregistre la note précédente avant de changer (sinon l'autosave écrivait dans la mauvaise note)
+        clearTimeout(autoSaveTimer);
+        saveNote();
+        sessionPassword = null;
+        unlockedCache = {};
+      }
       activeId = id;
       const note = notes.find(n => n.id === id);
       if (!note || note.deleted_at) return;
 
       document.getElementById('empty-view').classList.remove('open');
+
+      if (note.isConfidential && !sessionPassword) {
+        document.getElementById('active-editor-view').style.display = 'none';
+        document.getElementById('locked-note-title').innerText = note.title || 'Note confidentielle';
+        const pwdInput = document.getElementById('unlock-password-input');
+        pwdInput.value = '';
+        clearInputError(pwdInput, 'unlock-err');
+        document.getElementById('locked-view').classList.add('open');
+        filterNotes();
+        setTimeout(() => pwdInput.focus(), 50);
+        return;
+      }
+
       document.getElementById('locked-view').classList.remove('open');
       document.getElementById('active-editor-view').style.display = 'flex';
 
@@ -1639,8 +1678,13 @@
       document.getElementById('priority').value = note.priority || 'faible';
       document.getElementById('status').value = note.status || '';
 
-      document.getElementById('description').value = note.description || '';
-      quill.root.innerHTML = note.content || '';
+      document.getElementById('description').value = note.isConfidential ? (unlockedCache.description || '') : (note.description || '');
+      isLoadingNote = true;
+      const html = note.isConfidential ? (unlockedCache.content || '') : (note.content || '');
+      quill.setContents(quill.clipboard.convert({ html }), 'silent');
+      quill.history.clear();
+      isLoadingNote = false;
+      document.getElementById('save-status').innerText = note.isConfidential ? '🔒 Note chiffrée (session déverrouillée)' : 'Mode test (Éphémère)';
       document.getElementById('meta-date').innerText = `Créée le : ${note.created_at || '--'}`;
 
       updateStats();
@@ -1649,7 +1693,11 @@
     }
 
     function closeActiveNote() {
+      if (activeId) { clearTimeout(autoSaveTimer); saveNote(); }
       activeId = null;
+      sessionPassword = null;
+      unlockedCache = {};
+      clearTimeout(autoLockTimer);
       document.getElementById('active-editor-view').style.display = 'none';
       document.getElementById('locked-view').classList.remove('open');
       document.getElementById('empty-view').classList.add('open');
@@ -1666,6 +1714,7 @@
       if (!activeId) return;
       const note = notes.find(n => n.id === activeId);
       if (!note) return;
+      if (note.isConfidential && !sessionPassword) return;
 
       note.title = document.getElementById('title').value.trim() || 'Sans titre';
       note.trinome = document.getElementById('trinome').value.trim();
@@ -1673,12 +1722,22 @@
       note.orga = document.getElementById('orga').value;
       note.priority = document.getElementById('priority').value || 'faible';
       note.status = document.getElementById('status').value;
-      note.description = document.getElementById('description').value.trim();
-      note.content = quill.root.innerHTML;
+      if (note.isConfidential) {
+        if (!sessionPassword) return;
+        unlockedCache = { description: document.getElementById('description').value.trim(), content: quill.root.innerHTML };
+        const pwd = sessionPassword;
+        encryptString(JSON.stringify(unlockedCache), pwd).then(cipher => { note.encrypted = cipher; });
+        note.description = '';
+        note.content = '';
+        resetAutoLockTimer();
+      } else {
+        note.description = document.getElementById('description').value.trim();
+        note.content = quill.root.innerHTML;
+      }
 
       renderTrinomeCloud();
       filterNotes();
-      document.getElementById('save-status').innerText = 'Mode test (Éphémère)';
+      document.getElementById('save-status').innerText = note.isConfidential ? '🔒 Chiffrée (Mode test)' : 'Mode test (Éphémère)';
     }
 
     function openCreateModal() {
@@ -1690,14 +1749,24 @@
       document.getElementById('modal-note-priority').value = "faible";
       document.getElementById('modal-note-status').value = "";
       document.getElementById('modal-note-desc').value = "";
+      document.getElementById('modal-is-confidential').checked = false;
+      document.getElementById('modal-secret-code').value = "";
+      toggleModalPasswordField(false);
+      clearInputError(document.getElementById('modal-note-title'), 'title-err');
       document.getElementById('note-modal').classList.add('open');
+      setTimeout(() => document.getElementById('modal-note-title').focus(), 50);
     }
 
     function closeNoteModal() { document.getElementById('note-modal').classList.remove('open'); }
 
-    function confirmNoteModal() {
-      const title = document.getElementById('modal-note-title').value.trim();
-      if (!title) return;
+    async function confirmNoteModal() {
+      const titleInput = document.getElementById('modal-note-title');
+      const title = titleInput.value.trim();
+      if (!title) { showInputError(titleInput, 'title-err'); return; }
+      const wantsLock = document.getElementById('modal-is-confidential').checked;
+      const codeInput = document.getElementById('modal-secret-code');
+      const code = codeInput.value;
+      if (wantsLock && code.length < 4) { showInputError(codeInput, 'code-err', 'Le code secret doit contenir au moins 4 caractères.'); return; }
 
       const freshNote = {
         id: Date.now(),
@@ -1715,9 +1784,24 @@
         created_at: new Date().toISOString().slice(0, 16).replace('T', ' ')
       };
 
+      if (wantsLock) {
+        unlockedCache = { description: freshNote.description, content: freshNote.content };
+        freshNote.encrypted = await encryptString(JSON.stringify(unlockedCache), code);
+        freshNote.isConfidential = true;
+        freshNote.description = '';
+        freshNote.content = '';
+      }
+
       notes.unshift(freshNote);
       closeNoteModal();
       renderTrinomeCloud();
+      if (activeId) closeActiveNote();
+      if (wantsLock) {
+        sessionPassword = code;
+        unlockedCache = JSON.parse(await decryptString(freshNote.encrypted, code));
+        activeId = freshNote.id;
+        resetAutoLockTimer();
+      }
       openNote(freshNote.id);
     }
 
@@ -1725,9 +1809,14 @@
       e.preventDefault();
       contextTargetId = id;
       const menu = document.getElementById('context-menu');
+      const target = notes.find(n => n.id === id);
+      document.getElementById('ctx-pin-text').innerText = target && target.pinned ? 'Désépingler la note' : 'Épingler la note';
+      document.getElementById('ctx-lock-text').innerText = target && target.isConfidential ? 'Retirer la confidentialité' : 'Rendre confidentielle';
       menu.style.display = 'block';
-      menu.style.top = `${e.clientY}px`;
-      menu.style.left = `${e.clientX}px`;
+      const x = Math.min(e.clientX, window.innerWidth - menu.offsetWidth - 8);
+      const y = Math.min(e.clientY, window.innerHeight - menu.offsetHeight - 8);
+      menu.style.top = `${Math.max(8, y)}px`;
+      menu.style.left = `${Math.max(8, x)}px`;
     }
 
     window.addEventListener('click', () => { document.getElementById('context-menu').style.display = 'none'; });
@@ -1743,21 +1832,25 @@
     function closeDeleteModal() { document.getElementById('delete-modal').classList.remove('open'); }
 
     function confirmMoveToTrash() {
-      notes = notes.filter(n => n.id !== contextTargetId);
+      const target = notes.find(n => n.id === contextTargetId);
+      if (target) { target.deleted_at = Date.now(); target.pinned = false; }
       closeDeleteModal();
+      showCopyToast('Note déplacée dans la corbeille (récupérable 24 h).');
       renderTrinomeCloud();
       if (activeId === contextTargetId) closeActiveNote();
       filterNotes();
     }
 
     function openTrashModal() {
-      document.getElementById('trash-list-container').innerHTML = '<div style="text-align: center; padding: 24px; color: var(--text-muted);">Corbeille vide en mode test.</div>';
+      renderTrashList();
       document.getElementById('trash-modal').classList.add('open');
     }
     function closeTrashModal() { document.getElementById('trash-modal').classList.remove('open'); }
 
     function openAbsenceMailModal() {
-      document.getElementById('mail-visual-container').innerHTML = '<p>Aperçu e-mail de test</p>';
+      renderMailOptions();
+      switchMailTab('visual');
+      generateAbsenceMailPreview();
       document.getElementById('absence-mail-modal').classList.add('open');
     }
     function closeAbsenceMailModal() { document.getElementById('absence-mail-modal').classList.remove('open'); }
@@ -1779,6 +1872,547 @@
     function escapeHtml(t) {
       return (t || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m]);
     }
+
+
+    // =====================================================================
+    // FONCTIONS MANQUANTES : ces actions étaient appelées par l'interface
+    // (menu contextuel, corbeille, confidentialité, export, e-mail d'absence,
+    // import par glisser-déposer, raccourcis clavier) mais n'existaient pas.
+    // =====================================================================
+
+    const AUTO_LOCK_MS = 5 * 60 * 1000;
+    const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function safeFileName(name) {
+      return (name || 'note').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim().slice(0, 80) || 'note';
+    }
+
+    // Extraction de texte sans exécuter le HTML (DOMParser produit un document inerte)
+    function htmlToPlainText(html) {
+      const doc = new DOMParser().parseFromString(html || '', 'text/html');
+      doc.querySelectorAll('p, li, h1, h2, h3, tr, blockquote, pre').forEach(el => el.append('\n'));
+      return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function textToHtml(text) {
+      return (text || '').split(/\r?\n/).map(line => `<p>${escapeHtml(line) || '<br>'}</p>`).join('');
+    }
+
+    // ---------- Corbeille ----------
+    function purgeExpiredTrash() {
+      const now = Date.now();
+      notes = notes.filter(n => !n.deleted_at || now - n.deleted_at < TRASH_RETENTION_MS);
+    }
+
+    function updateTrashBadge() {
+      const badge = document.getElementById('trash-count-badge');
+      if (badge) badge.innerText = notes.filter(n => n.deleted_at).length;
+    }
+
+    function renderTrashList() {
+      purgeExpiredTrash();
+      const container = document.getElementById('trash-list-container');
+      const trashed = notes.filter(n => n.deleted_at).sort((a, b) => b.deleted_at - a.deleted_at);
+      updateTrashBadge();
+      if (!trashed.length) {
+        container.innerHTML = '<div style="text-align: center; padding: 24px; color: var(--text-muted);">La corbeille est vide.</div>';
+        return;
+      }
+      container.innerHTML = trashed.map(n => {
+        const remainingH = Math.max(1, Math.ceil((TRASH_RETENTION_MS - (Date.now() - n.deleted_at)) / 3600000));
+        return `
+        <div class="trash-item">
+          <div class="trash-item-info">
+            <span class="trash-item-title">${n.isConfidential ? '🔒 ' : ''}${escapeHtml(n.title || 'Sans titre')}</span>
+            <span class="trash-item-meta">Supprimée définitivement dans ${remainingH} h</span>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="icon-btn" onclick="restoreFromTrash(${n.id})">Restaurer</button>
+            <button class="icon-btn" style="color: var(--danger);" onclick="deleteForever(${n.id})">Supprimer</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function restoreFromTrash(id) {
+      const note = notes.find(n => n.id === id);
+      if (note) note.deleted_at = null;
+      renderTrashList();
+      renderTrinomeCloud();
+      filterNotes();
+      showCopyToast('Note restaurée.');
+    }
+
+    function deleteForever(id) {
+      notes = notes.filter(n => n.id !== id);
+      renderTrashList();
+      filterNotes();
+    }
+
+    function emptyEntireTrash() {
+      const count = notes.filter(n => n.deleted_at).length;
+      if (!count) return;
+      if (!confirm(`Supprimer définitivement ${count} note(s) ? Cette action est irréversible.`)) return;
+      notes = notes.filter(n => !n.deleted_at);
+      renderTrashList();
+      filterNotes();
+    }
+
+    // ---------- Menu contextuel ----------
+    function openActiveNoteMenu(e) {
+      if (!activeId) return;
+      e.stopPropagation();
+      handleContextMenu(e, activeId);
+    }
+
+    function triggerContextPinToggle() {
+      const note = notes.find(n => n.id === contextTargetId);
+      if (!note) return;
+      note.pinned = !note.pinned;
+      filterNotes();
+      showCopyToast(note.pinned ? 'Note épinglée en haut de la liste.' : 'Note désépinglée.');
+    }
+
+    // ---------- Confidentialité (chiffrement AES-GCM local) ----------
+    function toggleModalPasswordField(checked) {
+      document.getElementById('modal-secret-code-wrapper').style.display = checked ? 'block' : 'none';
+      if (checked) setTimeout(() => document.getElementById('modal-secret-code').focus(), 30);
+    }
+
+    function triggerContextConfidentialToggle() {
+      const note = notes.find(n => n.id === contextTargetId);
+      if (!note) return;
+      openPasswordSetupModal(note.isConfidential ? 'unlock' : 'lock');
+    }
+
+    function openPasswordSetupModal(mode) {
+      pwdSetupMode = mode;
+      document.querySelector('#pwd-modal-title span').innerText = mode === 'lock' ? 'Rendre la note confidentielle' : 'Retirer la confidentialité';
+      document.getElementById('pwd-modal-desc').innerText = mode === 'lock'
+        ? "Le contenu et la description seront chiffrés avec ce code (4 caractères minimum). Sans lui, la note ne pourra pas être relue : il n'existe aucun moyen de le récupérer."
+        : 'Saisissez le code actuel pour déchiffrer définitivement cette note.';
+      const input = document.getElementById('setup-password-input');
+      input.value = '';
+      clearInputError(input, 'pwd-setup-err');
+      document.getElementById('password-setup-modal').classList.add('open');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closePasswordSetupModal() {
+      document.getElementById('password-setup-modal').classList.remove('open');
+    }
+
+    async function confirmPasswordSetup() {
+      const input = document.getElementById('setup-password-input');
+      const code = input.value;
+      const note = notes.find(n => n.id === contextTargetId);
+      if (!note) { closePasswordSetupModal(); return; }
+
+      if (pwdSetupMode === 'lock') {
+        if (code.length < 4) { showInputError(input, 'pwd-setup-err', 'Le code doit contenir au moins 4 caractères.'); return; }
+        const isActive = note.id === activeId;
+        if (isActive) { clearTimeout(autoSaveTimer); saveNote(); }
+        const plain = { description: note.description || '', content: note.content || '' };
+        note.encrypted = await encryptString(JSON.stringify(plain), code);
+        note.isConfidential = true;
+        note.description = '';
+        note.content = '';
+        if (isActive) {
+          sessionPassword = code;
+          unlockedCache = plain;
+          resetAutoLockTimer();
+        }
+        closePasswordSetupModal();
+        filterNotes();
+        showCopyToast('Note chiffrée. Retenez bien votre code !');
+      } else {
+        try {
+          const plain = JSON.parse(await decryptString(note.encrypted, code));
+          note.isConfidential = false;
+          note.description = plain.description || '';
+          note.content = plain.content || '';
+          delete note.encrypted;
+          closePasswordSetupModal();
+          if (note.id === activeId) {
+            sessionPassword = null;
+            unlockedCache = {};
+            clearTimeout(autoLockTimer);
+            const id = activeId;
+            activeId = null;
+            openNote(id);
+          }
+          filterNotes();
+          showCopyToast('Confidentialité retirée.');
+        } catch (err) {
+          showInputError(input, 'pwd-setup-err', 'Code incorrect.');
+        }
+      }
+    }
+
+    async function unlockNote() {
+      const input = document.getElementById('unlock-password-input');
+      const note = notes.find(n => n.id === activeId);
+      if (!note) return;
+      if (!input.value) { showInputError(input, 'unlock-err', 'Saisissez le code secret.'); return; }
+      try {
+        unlockedCache = JSON.parse(await decryptString(note.encrypted, input.value));
+        sessionPassword = input.value;
+        input.value = '';
+        openNote(note.id);
+        resetAutoLockTimer();
+      } catch (err) {
+        showInputError(input, 'unlock-err', 'Code incorrect');
+        input.select();
+      }
+    }
+
+    function resetAutoLockTimer() {
+      clearTimeout(autoLockTimer);
+      const note = notes.find(n => n.id === activeId);
+      if (note && note.isConfidential && sessionPassword) {
+        autoLockTimer = setTimeout(lockActiveNote, AUTO_LOCK_MS);
+      }
+    }
+
+    function lockActiveNote() {
+      const note = notes.find(n => n.id === activeId);
+      if (!note || !note.isConfidential) return;
+      clearTimeout(autoSaveTimer);
+      saveNote();
+      sessionPassword = null;
+      unlockedCache = {};
+      quill.setText('');
+      openNote(note.id);
+      showCopyToast('Note confidentielle verrouillée après inactivité.');
+    }
+
+    ['keydown', 'mousedown', 'touchstart'].forEach(evt =>
+      document.addEventListener(evt, () => { if (sessionPassword) resetAutoLockTimer(); }, { passive: true })
+    );
+
+    // ---------- Export ----------
+    function getExportableNote(note) {
+      if (note.id === activeId && (!note.isConfidential || sessionPassword)) {
+        clearTimeout(autoSaveTimer);
+        saveNote();
+        return {
+          title: note.title || 'Sans titre',
+          description: document.getElementById('description').value.trim(),
+          html: quill.root.innerHTML,
+          text: quill.getText().trim()
+        };
+      }
+      if (note.isConfidential) return null;
+      return { title: note.title || 'Sans titre', description: note.description || '', html: note.content || '', text: htmlToPlainText(note.content) };
+    }
+
+    async function triggerExportContext(format) {
+      const note = notes.find(n => n.id === contextTargetId);
+      if (!note) return;
+      const data = getExportableNote(note);
+      if (!data) { showCopyToast('Ouvrez et déverrouillez la note confidentielle avant de l\'exporter.'); return; }
+      const base = safeFileName(data.title);
+      try {
+        if (format === 'txt') {
+          const body = [data.title, note.ticket ? `Ticket : ${note.ticket}` : '', data.description, '', data.text].filter((l, i) => l || i === 3).join('\n');
+          downloadBlob(new Blob([body], { type: 'text/plain;charset=utf-8' }), `${base}.txt`);
+        } else if (format === 'pdf') {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'padding: 16px; color: #111; background: #fff; font-family: Arial, sans-serif; font-size: 12px;';
+          const h = document.createElement('h1');
+          h.textContent = data.title;
+          h.style.cssText = 'font-size: 20px; margin: 0 0 6px;';
+          wrap.appendChild(h);
+          if (data.description) {
+            const d = document.createElement('p');
+            d.textContent = data.description;
+            d.style.cssText = 'color: #555; margin: 0 0 12px;';
+            wrap.appendChild(d);
+          }
+          const body = document.createElement('div');
+          body.className = 'ql-editor';
+          body.style.padding = '0';
+          body.innerHTML = data.html; // contenu déjà nettoyé par Quill
+          wrap.appendChild(body);
+          await html2pdf().set({ margin: 12, filename: `${base}.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' } }).from(wrap).save();
+        } else if (format === 'odt') {
+          const blob = await buildOdt(data);
+          downloadBlob(blob, `${base}.odt`);
+        }
+        showCopyToast(`Export .${format.toUpperCase()} téléchargé.`);
+      } catch (err) {
+        console.error(err);
+        showCopyToast('Export impossible. Réessayez.');
+      }
+    }
+
+    function xmlEscape(str) {
+      return String(str ?? '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]);
+    }
+
+    async function buildOdt(data) {
+      const paragraphs = data.text.split(/\r?\n/).map(l => `<text:p>${xmlEscape(l)}</text:p>`).join('');
+      const content = `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2">
+<office:body><office:text>
+<text:h text:outline-level="1">${xmlEscape(data.title)}</text:h>
+${data.description ? `<text:p>${xmlEscape(data.description)}</text:p>` : ''}
+${paragraphs}
+</office:text></office:body></office:document-content>`;
+      const manifest = `<?xml version="1.0" encoding="UTF-8"?>
+<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">
+<manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/>
+<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>
+</manifest:manifest>`;
+      const zip = new JSZip();
+      zip.file('mimetype', 'application/vnd.oasis.opendocument.text', { compression: 'STORE' });
+      zip.file('content.xml', content);
+      zip.file('META-INF/manifest.xml', manifest);
+      return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.oasis.opendocument.text' });
+    }
+
+    // ---------- E-mail d'absence / passation ----------
+    const mailOptions = {
+      greeting: DEFAULT_MAIL_GREETING,
+      intro: DEFAULT_MAIL_INTRO,
+      unreachable: DEFAULT_MAIL_UNREACHABLE,
+      includeNotes: true,
+      signature: 'Cordialement,'
+    };
+    let mailFreeformDates = false;
+    const STATUS_LABELS = { ouvert: 'Ouvert', en_cours: 'En cours', attente_op: 'En attente OP', ferme: 'Fermé' };
+
+    function switchMailTab(tab) {
+      ['visual', 'options', 'text'].forEach(t => {
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`mail-view-${t}`).style.display = t === tab ? (t === 'options' ? 'flex' : 'block') : 'none';
+      });
+    }
+
+    function toggleDateInputModeChip() {
+      mailFreeformDates = !mailFreeformDates;
+      document.getElementById('chip-date-freeform').classList.toggle('active', mailFreeformDates);
+      document.getElementById('mail-date-picker-row').style.display = mailFreeformDates ? 'none' : 'grid';
+      document.getElementById('mail-date-text-row').style.display = mailFreeformDates ? 'grid' : 'none';
+      generateAbsenceMailPreview();
+    }
+
+    function renderMailOptions() {
+      const panel = document.getElementById('mail-view-options');
+      const field = (key, label, multiline) => `
+        <div>
+          <label for="mail-opt-${key}" style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 3px;">${label}</label>
+          ${multiline
+            ? `<textarea id="mail-opt-${key}" rows="2" oninput="updateMailOption('${key}', this.value)">${escapeHtml(mailOptions[key])}</textarea>`
+            : `<input type="text" id="mail-opt-${key}" value="${escapeHtml(mailOptions[key])}" oninput="updateMailOption('${key}', this.value)">`}
+        </div>`;
+      panel.innerHTML =
+        field('greeting', 'Formule d\'appel') +
+        field('intro', 'Introduction ({debut} et {fin} sont remplacés par les dates)', true) +
+        field('unreachable', 'Disponibilité pendant l\'absence', true) +
+        field('signature', 'Formule de politesse / signature', true) +
+        `<label style="font-size: 12px; display: flex; align-items: center; gap: 8px;">
+          <input type="checkbox" ${mailOptions.includeNotes ? 'checked' : ''} onchange="updateMailOption('includeNotes', this.checked)" style="width: auto;">
+          Lister les dossiers en cours (notes non fermées, hors notes confidentielles)
+        </label>`;
+    }
+
+    function updateMailOption(key, value) {
+      mailOptions[key] = value;
+      generateAbsenceMailPreview();
+    }
+
+    function formatMailDate(value) {
+      if (!value) return '[date à préciser]';
+      const d = new Date(`${value}T12:00:00`);
+      return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function buildAbsenceMail() {
+      let debut, fin;
+      if (mailFreeformDates) {
+        debut = document.getElementById('mail-date-start-text').value.trim() || '[date à préciser]';
+        fin = document.getElementById('mail-date-return-text').value.trim() || '[date à préciser]';
+      } else {
+        debut = `du ${formatMailDate(document.getElementById('mail-date-start-picker').value)}`;
+        fin = `le ${formatMailDate(document.getElementById('mail-date-return-picker').value)}`;
+      }
+      const intro = mailOptions.intro.replace('{debut}', debut).replace('{fin}', fin);
+      const openNotes = mailOptions.includeNotes
+        ? getSortedActiveNotes().filter(n => n.status !== 'ferme' && !n.isConfidential)
+        : [];
+      return { intro, openNotes };
+    }
+
+    function generateAbsenceMailPreview() {
+      const { intro, openNotes } = buildAbsenceMail();
+      const lines = [mailOptions.greeting, '', intro, mailOptions.unreachable];
+      let html = `<div style="font-family: Arial, sans-serif; font-size: 14px; color: #1f2937; line-height: 1.5;">
+        <p>${escapeHtml(mailOptions.greeting)}</p>
+        <p>${escapeHtml(intro)}<br>${escapeHtml(mailOptions.unreachable)}</p>`;
+      if (openNotes.length) {
+        lines.push('', 'Dossiers en cours :');
+        html += `<p style="margin-bottom: 4px;"><strong>Dossiers en cours :</strong></p>
+          <table style="border-collapse: collapse; width: 100%; font-size: 13px;">
+            <tr style="background: #f1f5f9;"><th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">Ticket</th><th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">Dossier</th><th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">Statut</th></tr>`;
+        openNotes.forEach(n => {
+          const status = STATUS_LABELS[n.status] || '—';
+          const label = [n.trinome, n.title, n.orga ? `(${n.orga})` : ''].filter(Boolean).join(' ');
+          lines.push(`- ${n.ticket ? `#${n.ticket} ` : ''}${label} : ${status}${n.description ? ` | ${n.description}` : ''}`);
+          html += `<tr>
+            <td style="border: 1px solid #cbd5e1; padding: 6px;">${n.ticket ? `#${escapeHtml(n.ticket)}` : '—'}</td>
+            <td style="border: 1px solid #cbd5e1; padding: 6px;"><strong>${escapeHtml(label)}</strong>${n.description ? `<br><span style="color:#64748b;">${escapeHtml(n.description)}</span>` : ''}</td>
+            <td style="border: 1px solid #cbd5e1; padding: 6px;">${escapeHtml(status)}</td></tr>`;
+        });
+        html += '</table>';
+      }
+      lines.push('', mailOptions.signature);
+      html += `<p style="margin-top: 14px; white-space: pre-line;">${escapeHtml(mailOptions.signature)}</p></div>`;
+      document.getElementById('mail-visual-container').innerHTML = html;
+      document.getElementById('mail-preview-text').value = lines.join('\n');
+    }
+
+    async function copyAbsenceMail() {
+      const text = document.getElementById('mail-preview-text').value;
+      const html = document.getElementById('mail-visual-container').innerHTML;
+      const textTabActive = document.getElementById('tab-btn-text').classList.contains('active');
+      try {
+        if (!textTabActive && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({
+            'text/html': new Blob([html], { type: 'text/html' }),
+            'text/plain': new Blob([text], { type: 'text/plain' })
+          })]);
+        } else {
+          await navigator.clipboard.writeText(text);
+        }
+        showCopyToast('E-mail copié : collez-le dans votre messagerie.');
+      } catch (err) {
+        switchMailTab('text');
+        const ta = document.getElementById('mail-preview-text');
+        ta.focus();
+        ta.select();
+        showCopyToast('Copie automatique refusée : le texte est sélectionné, faites Ctrl+C.');
+      }
+    }
+
+    // ---------- Import par glisser-déposer (.txt, .csv, .pdf, .odt) ----------
+    async function extractFileText(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (ext === 'txt' || ext === 'csv' || ext === 'md') return file.text();
+      if (ext === 'pdf') {
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const pages = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const tc = await page.getTextContent();
+          pages.push(tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join(''));
+        }
+        return pages.join('\n\n');
+      }
+      if (ext === 'odt') {
+        const zip = await JSZip.loadAsync(file);
+        const xml = await zip.file('content.xml').async('string');
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        const NS = 'urn:oasis:names:tc:opendocument:xmlns:text:1.0';
+        const blocks = [...doc.getElementsByTagNameNS(NS, '*')].filter(el => el.localName === 'p' || el.localName === 'h');
+        return blocks.map(el => el.textContent).join('\n');
+      }
+      throw new Error('Format non pris en charge');
+    }
+
+    async function importDroppedFiles(fileList) {
+      let imported = 0;
+      for (const file of fileList) {
+        if (file.size > MAX_IMPORT_BYTES) { showCopyToast(`${file.name} dépasse 10 Mo.`); continue; }
+        try {
+          const text = await extractFileText(file);
+          const note = {
+            id: Date.now() + imported,
+            title: file.name.replace(/\.[^.]+$/, '').slice(0, 120) || 'Import',
+            trinome: '', ticket: '', orga: '', priority: 'faible', status: '',
+            pinned: false, deleted_at: null,
+            description: `Importé depuis ${file.name}`,
+            content: textToHtml(text),
+            isConfidential: false,
+            created_at: new Date().toISOString().slice(0, 16).replace('T', ' ')
+          };
+          notes.unshift(note);
+          imported++;
+        } catch (err) {
+          showCopyToast(`Import impossible : ${file.name} (formats acceptés : .pdf, .odt, .txt, .csv).`);
+        }
+      }
+      if (imported) {
+        filterNotes();
+        showCopyToast(`${imported} fichier(s) importé(s) en nouvelle(s) note(s).`);
+      }
+    }
+
+    (function setupDropzone() {
+      const sidebar = document.getElementById('sidebar');
+      ['dragenter', 'dragover'].forEach(evt => sidebar.addEventListener(evt, e => {
+        if (!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
+        e.preventDefault();
+        sidebar.classList.add('drag-over');
+      }));
+      sidebar.addEventListener('dragleave', e => { if (!sidebar.contains(e.relatedTarget)) sidebar.classList.remove('drag-over'); });
+      sidebar.addEventListener('drop', e => {
+        if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+        e.preventDefault();
+        sidebar.classList.remove('drag-over');
+        importDroppedFiles([...e.dataTransfer.files]);
+      });
+    })();
+
+    // ---------- Raccourcis clavier (annoncés dans l'interface) ----------
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.getElementById('context-menu').style.display = 'none';
+        document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+        toggleMobileSidebar(false);
+        return;
+      }
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      if (mod && key === 'k') {
+        e.preventDefault();
+        toggleMobileSidebar(true);
+        const search = document.getElementById('search');
+        search.focus();
+        search.select();
+      } else if ((mod || e.altKey) && key === 'n' && !e.shiftKey) {
+        e.preventDefault();
+        openCreateModal();
+      } else if (mod && e.shiftKey && key === 'c') {
+        e.preventDefault();
+        copyCurrentNoteTicket();
+      } else if (mod && activeId && (key === '+' || key === '=')) {
+        e.preventDefault();
+        applyZoom(0.1);
+      } else if (mod && activeId && key === '-') {
+        e.preventDefault();
+        applyZoom(-0.1);
+      } else if (mod && activeId && key === '0') {
+        e.preventDefault();
+        resetZoom();
+      }
+    });
+
+    // Entrée valide le formulaire de création
+    document.getElementById('note-modal').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); confirmNoteModal(); }
+    });
 
     initApp();
   </script>
