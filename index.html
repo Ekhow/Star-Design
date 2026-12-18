@@ -56,6 +56,8 @@
         }
         .card-hover { transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
         .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -15px rgba(20, 20, 19, 0.08); }
+        a:focus-visible, button:focus-visible, [role="button"]:focus-visible, label:focus-within { outline: 2px solid #D94E34; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
         .gradient-border { background: linear-gradient(#FDFCFB, #FDFCFB) padding-box, linear-gradient(to right, #D94E34, #1E563F) border-box; border: 2px solid transparent; }
     </style>
 </head>
@@ -85,15 +87,28 @@
 
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <div class="flex items-center p-1 rounded-xl bg-cream-200 border border-ink-900/15" role="group" aria-label="Choix de la langue">
-                    <button type="button" onclick="setLanguage('fr')" id="lang-btn-fr" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-ink-900 text-white transition-all">FR</button>
-                    <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-lg text-xs font-bold text-ink-600 hover:text-ink-900 transition-all">EN</button>
+                    <button type="button" onclick="setLanguage('fr')" id="lang-btn-fr" aria-pressed="true" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-ink-900 text-white transition-all">FR</button>
+                    <button type="button" onclick="setLanguage('en')" id="lang-btn-en" aria-pressed="false" class="px-2.5 py-1 rounded-lg text-xs font-bold text-ink-600 hover:text-ink-900 transition-all">EN</button>
                 </div>
-                <button type="button" onclick="openOrderModal(null, 'questions')" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-ink-900 hover:bg-terracotta-500 text-xs sm:text-sm font-semibold text-white transition-all shadow-sm">
+                <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl border border-ink-900/15 bg-cream-200 text-ink-900" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <button type="button" onclick="openOrderModal(null, 'questions')" class="hidden sm:flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-ink-900 hover:bg-terracotta-500 text-xs sm:text-sm font-semibold text-white transition-all shadow-sm">
                     <span data-i18n="nav_contact">Nous contacter</span>
                     <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                 </button>
             </div>
         </div>
+        <nav id="mobile-menu" class="hidden md:hidden border-t border-ink-900/10 bg-cream-100 px-4 py-3" aria-label="Navigation mobile">
+            <div class="grid gap-1 text-sm font-semibold text-ink-800">
+                <a href="#tarifs" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl hover:bg-cream-200" data-i18n="nav_pricing">Nos Formules</a>
+                <a href="#domaine" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl hover:bg-cream-200" data-i18n="nav_domain">Domaine</a>
+                <a href="#realisations" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl hover:bg-cream-200" data-i18n="nav_real">Réalisations</a>
+                <a href="#catalogue" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl hover:bg-cream-200" data-i18n="nav_catalog">Modèles</a>
+                <a href="#faq" onclick="toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl hover:bg-cream-200" data-i18n="nav_faq">FAQ</a>
+                <button type="button" onclick="toggleMobileMenu(false); openOrderModal(null, 'questions');" class="mt-1 px-3 py-3 rounded-xl bg-ink-900 text-white text-left" data-i18n="nav_contact">Nous contacter</button>
+            </div>
+        </nav>
     </header>
 
     <main>
@@ -816,7 +831,7 @@
             </a>
         </div>
 
-        <button type="button" onclick="toggleQuickContact()" class="bg-ink-900 hover:bg-terracotta-500 text-white px-5 py-3.5 rounded-full shadow-xl flex items-center gap-2.5 transition-all ml-auto">
+        <button type="button" id="quick-contact-btn" onclick="toggleQuickContact()" aria-expanded="false" aria-controls="quick-contact-menu" class="bg-ink-900 hover:bg-terracotta-500 text-white px-5 py-3.5 rounded-full shadow-xl flex items-center gap-2.5 transition-all ml-auto">
             <i data-lucide="mail" class="w-5 h-5"></i>
             <span class="font-display font-bold text-xs sm:text-sm" data-i18n="chat_btn_text">Contact & Email</span>
         </button>
@@ -1370,8 +1385,12 @@
          * Bascule l'interface complète entre français et anglais
          */
         function setLanguage(lang) {
+            if (!translations[lang]) lang = 'fr';
             currentLang = lang;
             document.documentElement.lang = lang;
+            try { localStorage.setItem('stardesign_lang', lang); } catch (e) { /* stockage indisponible */ }
+            document.getElementById('lang-btn-fr').setAttribute('aria-pressed', String(lang === 'fr'));
+            document.getElementById('lang-btn-en').setAttribute('aria-pressed', String(lang === 'en'));
             const t = translations[lang];
             const btnFr = document.getElementById('lang-btn-fr');
             const btnEn = document.getElementById('lang-btn-en');
@@ -1627,6 +1646,7 @@
             setPreviewViewport('desktop');
             document.getElementById('preview-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
+            focusModal('preview-modal');
             lucide.createIcons();
         }
 
@@ -1662,9 +1682,11 @@
          * Ferme la modale d'aperçu et vide l'iframe pour libérer la mémoire
          */
         function closePreviewModal() {
-            document.getElementById('preview-modal').classList.add('hidden');
+            const modal = document.getElementById('preview-modal');
+            if (modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden');
             document.getElementById('preview-content').innerHTML = '';
-            document.body.style.overflow = 'auto';
+            restoreFocus();
         }
 
         /**
@@ -1690,11 +1712,14 @@
             togglePremiumDashboard(premiumDashboardEnabled);
             document.getElementById('order-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
+            focusModal('order-modal');
         }
 
         function closeOrderModal() {
-            document.getElementById('order-modal').classList.add('hidden');
-            document.body.style.overflow = 'auto';
+            const modal = document.getElementById('order-modal');
+            if (modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden');
+            restoreFocus();
         }
 
         /**
@@ -1788,7 +1813,42 @@
         }
 
         function toggleQuickContact() {
-            document.getElementById('quick-contact-menu').classList.toggle('hidden');
+            const isHidden = document.getElementById('quick-contact-menu').classList.toggle('hidden');
+            document.getElementById('quick-contact-btn').setAttribute('aria-expanded', String(!isHidden));
+        }
+
+        function toggleMobileMenu(force) {
+            const menu = document.getElementById('mobile-menu');
+            const open = typeof force === 'boolean' ? force : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            const btn = document.getElementById('mobile-menu-btn');
+            btn.setAttribute('aria-expanded', String(open));
+            btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+        }
+
+        // ---------- Gestion du focus des fenêtres modales (clavier / lecteurs d'écran) ----------
+        let lastFocusedElement = null;
+        function focusModal(modalId) {
+            if (!lastFocusedElement) lastFocusedElement = document.activeElement;
+            const modal = document.getElementById(modalId);
+            const target = modal.querySelector('input:not([type=hidden]):not([disabled]):not(.hidden), textarea, button[aria-label]');
+            if (target) setTimeout(() => target.focus({ preventScroll: true }), 30);
+        }
+        function restoreFocus() {
+            const anyOpen = ['order-modal', 'preview-modal', 'legal-modal'].some(id => !document.getElementById(id).classList.contains('hidden'));
+            if (anyOpen) return;
+            document.body.style.overflow = '';
+            if (lastFocusedElement && document.body.contains(lastFocusedElement)) lastFocusedElement.focus({ preventScroll: true });
+            lastFocusedElement = null;
+        }
+        function trapFocus(e) {
+            const modal = ['legal-modal', 'order-modal', 'preview-modal'].map(id => document.getElementById(id)).find(m => !m.classList.contains('hidden'));
+            if (!modal) return;
+            const focusables = [...modal.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), textarea, select, iframe')].filter(el => el.offsetParent !== null);
+            if (!focusables.length) return;
+            const first = focusables[0], last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         }
 
         function openLegalModal(type) {
@@ -1802,11 +1862,14 @@
             }
             document.getElementById('legal-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
+            focusModal('legal-modal');
         }
 
         function closeLegalModal() {
-            document.getElementById('legal-modal').classList.add('hidden');
-            document.body.style.overflow = 'auto';
+            const modal = document.getElementById('legal-modal');
+            if (modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden');
+            restoreFocus();
         }
 
         function handleCookieConsent(choice) {
@@ -1821,16 +1884,30 @@
         });
 
         window.addEventListener('keydown', e => {
+            if (e.key === 'Tab') trapFocus(e);
             if (e.key === 'Escape') {
-                closePreviewModal();
-                closeOrderModal();
-                closeLegalModal();
+                if (!document.getElementById('legal-modal').classList.contains('hidden')) closeLegalModal();
+                else if (!document.getElementById('order-modal').classList.contains('hidden')) closeOrderModal();
+                else if (!document.getElementById('preview-modal').classList.contains('hidden')) closePreviewModal();
+                else {
+                    document.getElementById('quick-contact-menu').classList.add('hidden');
+                    document.getElementById('quick-contact-btn').setAttribute('aria-expanded', 'false');
+                    toggleMobileMenu(false);
+                }
             }
         });
 
         window.addEventListener('DOMContentLoaded', () => {
             hydrateConfig();
-            renderTemplates();
+            let savedLang = null;
+            try { savedLang = localStorage.getItem('stardesign_lang'); } catch (e) { /* stockage indisponible */ }
+            const initialLang = savedLang || ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en');
+            if (initialLang !== 'fr') setLanguage(initialLang); else renderTemplates();
+            const planByRadio = { 'radio-plan-questions': 'questions', 'radio-plan-html': 'html_only', 'radio-plan-maint': 'maintenance', 'radio-plan-full': 'full_pack' };
+            Object.entries(planByRadio).forEach(([id, plan]) => {
+                const radio = document.getElementById(id);
+                if (radio) radio.addEventListener('change', () => { if (radio.checked) selectPlan(plan); });
+            });
             togglePremiumDashboard(false);
             lucide.createIcons();
             if (!localStorage.getItem('stardesign_cookie_consent')) {

@@ -14,7 +14,7 @@
   />
 
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
   <!-- Configuration personnalisée de la palette botanique et des typographies -->
   <script>
@@ -339,7 +339,8 @@
               </svg>
               <input
                 id="search-input"
-                type="text"
+                type="search"
+                aria-label="Rechercher une plante"
                 placeholder="Rechercher une fleur, un vase..."
                 class="w-full pl-10 pr-4 py-2.5 rounded-full bg-sand/70 border border-forest/10 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-forest/20 focus:bg-linen transition-all"
               />
@@ -794,6 +795,7 @@
             <input
               id="newsletter-email"
               type="email"
+              aria-label="Votre adresse e-mail"
               required
               placeholder="Votre adresse e-mail..."
               class="flex-1 px-4 py-2.5 rounded-full bg-linen/10 border border-linen/20 text-sm text-linen placeholder:text-linen/50 focus:outline-none focus:border-terracotta"
